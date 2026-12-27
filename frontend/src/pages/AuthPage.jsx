@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import { api } from '../api.js';
 import { useApp } from '../App.jsx';
 import { Field, focusFirstError } from '../components/Field.jsx';
-import { dayOf, monthOf, today, weekdayOf } from '../dates.js';
+import { CalendarScene } from '../components/CalendarScene.jsx';
 
 const copy = {
   login: {
@@ -29,13 +29,22 @@ function findProblems({ name, email, password }, isSignup) {
   return problems;
 }
 
+// The scene stays in place when switching between log in and sign up. Only the form changes.
 export function AuthPage({ mode }) {
+  return (
+    <main className="auth">
+      <CalendarScene />
+      <AuthForm key={mode} mode={mode} />
+    </main>
+  );
+}
+
+function AuthForm({ mode }) {
   const { startSession, notify, dismiss } = useApp();
   const [errors, setErrors] = useState({});
   const [sending, setSending] = useState(false);
   const isSignup = mode === 'signup';
   const text = copy[mode];
-  const date = today();
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -61,33 +70,23 @@ export function AuthPage({ mode }) {
   }
 
   return (
-    <main className="auth">
-      <section className="auth-day" aria-hidden="true">
-        <div className="calendar-page">
-          <span className="calendar-month">{monthOf(date)}</span>
-          <span className="calendar-day">{dayOf(date)}</span>
-          <span className="calendar-weekday">{weekdayOf(date)}</span>
-        </div>
-      </section>
-
-      <section className="auth-panel">
-        <p className="brand"><img src="/favicon.svg" alt="" />Daymark</p>
-        <h1>{text.heading}</h1>
-        <form onSubmit={handleSubmit} noValidate>
-          {isSignup && <Field label="Name" name="name" autoComplete="name" maxLength={60} error={errors.name} />}
-          <Field label="Email" name="email" type="email" autoComplete="email" error={errors.email} />
-          <Field
-            label="Password"
-            name="password"
-            type="password"
-            autoComplete={isSignup ? 'new-password' : 'current-password'}
-            hint={isSignup ? 'At least 8 characters' : undefined}
-            error={errors.password}
-          />
-          <button className="button primary wide" aria-disabled={sending}>{sending ? text.busy : text.submit}</button>
-        </form>
-        <p className="auth-other">{text.other}</p>
-      </section>
-    </main>
+    <section className="auth-panel">
+      <p className="brand"><img src="/favicon.svg" alt="" />Daymark</p>
+      <h1>{text.heading}</h1>
+      <form onSubmit={handleSubmit} noValidate>
+        {isSignup && <Field label="Name" name="name" autoComplete="name" maxLength={60} error={errors.name} />}
+        <Field label="Email" name="email" type="email" autoComplete="email" error={errors.email} />
+        <Field
+          label="Password"
+          name="password"
+          type="password"
+          autoComplete={isSignup ? 'new-password' : 'current-password'}
+          hint={isSignup ? 'At least 8 characters' : undefined}
+          error={errors.password}
+        />
+        <button className="button primary wide" aria-disabled={sending}>{sending ? text.busy : text.submit}</button>
+      </form>
+      <p className="auth-other">{text.other}</p>
+    </section>
   );
 }

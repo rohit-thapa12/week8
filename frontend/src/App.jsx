@@ -1,5 +1,6 @@
 import { MotionConfig } from 'motion/react';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { api, onSessionExpired, setToken } from './api.js';
 import { NoticeBar } from './components/NoticeBar.jsx';
@@ -18,20 +19,30 @@ export function App() {
   }, []);
   const dismiss = useCallback(() => setNotice(null), []);
 
-  const startSession = useCallback((data) => {
+  const openSession = useCallback((data) => {
     setToken(data?.token ?? null);
     setSession({ status: 'ready', user: data?.user ?? null });
   }, []);
 
+  // Logging in or out fades between the two pages where the browser supports it.
+  const startSession = useCallback((data) => {
+    if (!document.startViewTransition) return openSession(data);
+    const transition = document.startViewTransition(async () => {
+      flushSync(() => openSession(data));
+      await new Promise((resolve) => setTimeout(resolve)); // lets the redirect finish first
+    });
+    transition.ready.catch(() => {}); // a skipped fade, for example in a hidden tab, is not an error
+  }, [openSession]);
+
   // A page refresh clears the token from memory. The HttpOnly cookie brings it back.
   const restore = useCallback(async () => {
     try {
-      startSession(await api('/auth/session'));
+      openSession(await api('/auth/session'));
     } catch (error) {
       setSession({ status: 'failed', user: null });
       notify(error.message);
     }
-  }, [notify, startSession]);
+  }, [notify, openSession]);
 
   useEffect(() => {
     onSessionExpired(() => {
@@ -55,11 +66,11 @@ export function App() {
           </main>
         )}
         {status === 'ready' && (
-          <BrowserRouter>
+          <BrowserRouter useTransitions={false}>
             <Routes>
               <Route path="/" element={user ? <Dashboard /> : <Navigate to="/login" replace />} />
-              <Route path="/login" element={user ? <Navigate to="/" replace /> : <AuthPage key="login" mode="login" />} />
-              <Route path="/signup" element={user ? <Navigate to="/" replace /> : <AuthPage key="signup" mode="signup" />} />
+              <Route path="/login" element={user ? <Navigate to="/" replace /> : <AuthPage mode="login" />} />
+              <Route path="/signup" element={user ? <Navigate to="/" replace /> : <AuthPage mode="signup" />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </BrowserRouter>

@@ -1,8 +1,12 @@
+import { motion } from 'motion/react';
 import { useRef, useState } from 'react';
 import { dueLabel, isOverdue } from '../dates.js';
 import { DateTile } from './DateTile.jsx';
 import { Icon } from './Icon.jsx';
 import { TaskForm } from './TaskForm.jsx';
+
+// With the layout prop, the other cards slide when this one grows or shrinks.
+const SLIDE = { type: 'spring', bounce: 0, duration: 0.4 };
 
 export function TaskCard({ task, onUpdate, onToggle, onDelete }) {
   const [mode, setMode] = useState('view'); // view, edit or confirm
@@ -23,7 +27,7 @@ export function TaskCard({ task, onUpdate, onToggle, onDelete }) {
 
   if (mode === 'edit') {
     return (
-      <article className="card" aria-label={`Editing ${task.title}`}>
+      <motion.article layout="position" transition={SLIDE} className="card" aria-label={`Editing ${task.title}`}>
         <TaskForm
           task={task}
           submitLabel="Save changes"
@@ -33,14 +37,14 @@ export function TaskCard({ task, onUpdate, onToggle, onDelete }) {
             changeMode('view');
           }}
         />
-      </article>
+      </motion.article>
     );
   }
 
   const overdue = isOverdue(task);
 
   return (
-    <article className="card" data-completed={task.isCompleted} aria-busy={busy}>
+    <motion.article layout="position" transition={SLIDE} className="card" data-completed={task.isCompleted} aria-busy={busy}>
       <div className="card-top">
         <DateTile date={task.dueDate && new Date(task.dueDate)} overdue={overdue} />
         <button
@@ -57,7 +61,7 @@ export function TaskCard({ task, onUpdate, onToggle, onDelete }) {
       <h3>{task.title}</h3>
       {task.description && <p className="card-description">{task.description}</p>}
 
-      <div className="card-footer">
+      <div className="card-footer" key={mode}>
         {mode === 'confirm' ? (
           <>
             <p>Delete this task?</p>
@@ -88,6 +92,6 @@ export function TaskCard({ task, onUpdate, onToggle, onDelete }) {
           </>
         )}
       </div>
-    </article>
+    </motion.article>
   );
 }

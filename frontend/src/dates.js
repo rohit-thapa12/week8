@@ -10,6 +10,8 @@ export function today() {
   return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
 }
 
+export const daysAgo = (count) => new Date(today() - count * DAY);
+
 export const monthOf = (date) => format(date, { month: 'short' });
 export const dayOf = (date) => format(date, { day: 'numeric' });
 export const weekdayOf = (date) => format(date, { weekday: 'long' });

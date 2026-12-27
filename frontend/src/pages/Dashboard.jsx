@@ -1,7 +1,8 @@
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { useApp } from '../App.jsx';
+import { ProgressRing } from '../components/ProgressRing.jsx';
 import { TaskCard } from '../components/TaskCard.jsx';
 import { TaskForm } from '../components/TaskForm.jsx';
 import { TaskSkeletons } from '../components/TaskSkeletons.jsx';
@@ -98,8 +99,11 @@ export function Dashboard() {
 
       <main className="dashboard">
         <div className="day-heading">
-          <h1>{weekdayOf(date)}, {monthOf(date)} {dayOf(date)}</h1>
-          <p>{status === 'ready' ? `${open} open${overdue ? `, ${overdue} overdue` : ''}` : '\u00a0'}</p>
+          <ProgressRing done={tasks.length - open} total={tasks.length} />
+          <div>
+            <h1>{weekdayOf(date)}, {monthOf(date)} {dayOf(date)}</h1>
+            <p>{status === 'ready' ? `${open} open${overdue ? `, ${overdue} overdue` : ''}` : '\u00a0'}</p>
+          </div>
         </div>
 
         <section className="composer" aria-labelledby="composer-title">
@@ -132,7 +136,7 @@ export function Dashboard() {
           )}
 
           {status === 'ready' && (
-            <>
+            <LayoutGroup>
               <ul className="task-grid">
                 <AnimatePresence mode="popLayout">
                   {visible.map((task, index) => (
@@ -155,7 +159,7 @@ export function Dashboard() {
                 </AnimatePresence>
               </ul>
               {visible.length === 0 && <div className="empty"><p>{FILTERS[filter].empty}</p></div>}
-            </>
+            </LayoutGroup>
           )}
         </section>
       </main>
